@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="en">
+    <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SmartLoan Kenya</title><!-- Tailwind CDN --><script src="https://cdn.tailwindcss.com"></script><style>
+      body{
+          background-image:url('https://images.unsplash.com/photo-1605902711622-cfb43c4437d1?q=80&w=1600');
+              background-size:cover;
+                  background-position:center;
+                    }
+                      .glass{background:rgba(255,255,255,0.92);backdrop-filter:blur(10px)}
+                      </style></head><body class="min-h-screen flex items-center justify-center p-4"><div class="glass max-w-6xl w-full rounded-3xl shadow-2xl p-6">  <h1 class="text-3xl font-bold text-center mb-2">💰 SmartLoan Kenya</h1>
+                        <p class="text-center text-gray-600 mb-6">Fast • Secure • Instant M-Pesa Loans</p>  <div class="grid md:grid-cols-3 gap-6"><!-- LOGIN -->
+                        <div class="bg-white rounded-2xl p-4 shadow">
+                          <h2 class="font-bold text-lg mb-3">Account Login</h2>
+                            <input id="email" type="email" placeholder="Email" class="w-full border p-2 rounded mb-2">
+                              <input id="password" type="password" placeholder="Password" class="w-full border p-2 rounded mb-3">
+                                <button onclick="login()" class="bg-blue-600 text-white w-full p-2 rounded">Login / Register</button>
+                                  <p id="loginMsg" class="text-sm mt-2"></p>
+                                  </div>
+
+                                  <!-- LOAN CALCULATOR -->
+                                  <div class="bg-white rounded-2xl p-4 shadow">
+                                    <h2 class="font-bold text-lg mb-3">Loan Calculator</h2>
+                                      <input id="amount" type="number" placeholder="Loan Amount (KES)" class="w-full border p-2 rounded mb-2">
+                                        <input id="days" type="number" placeholder="Days (7-30)" class="w-full border p-2 rounded mb-2">
+                                          <button onclick="calculate()" class="bg-green-600 text-white w-full p-2 rounded">Calculate</button>
+                                            <p id="result" class="mt-3 font-semibold"></p>
+                                            </div>
+
+                                            <!-- APPLY LOAN -->
+                                            <div class="bg-white rounded-2xl p-4 shadow">
+                                              <h2 class="font-bold text-lg mb-3">Apply & Receive (M-Pesa)</h2>
+                                                <input id="phone" type="tel" placeholder="Phone e.g. 07XXXXXXXX" class="w-full border p-2 rounded mb-2">
+                                                  <button onclick="applyLoan()" class="bg-purple-600 text-white w-full p-2 rounded">Apply Now</button>
+                                                    <p id="applyMsg" class="mt-2 text-sm"></p>
+                                                    </div>
+
+                                                      </div>  <!-- HISTORY -->  <div class="mt-8">
+                                                          <h2 class="font-bold text-lg mb-2">Your Loan History</h2>
+                                                              <ul id="history" class="list-disc pl-6 text-gray-700"></ul>
+                                                                </div></div><script>
+                                                                let currentUser = null;
+
+                                                                function login(){
+                                                                  const email = document.getElementById('email').value;
+                                                                    const password = document.getElementById('password').value;
+
+                                                                      if(!email || !password) return;
+
+                                                                        let users = JSON.parse(localStorage.getItem('users')||'{}');
+
+                                                                          if(!users[email]){
+                                                                              users[email] = {password:password, loans:[]};
+                                                                                }
+
+                                                                                  if(users[email].password !== password){
+                                                                                      document.getElementById('loginMsg').innerText="Wrong password";
+                                                                                          return;
+                                                                                            }
+
+                                                                                              currentUser = email;
+                                                                                                localStorage.setItem('users', JSON.stringify(users));
+                                                                                                  document.getElementById('loginMsg').innerText="Logged in successfully";
+                                                                                                    loadHistory();
+                                                                                                    }
+
+                                                                                                    function calculate(){
+                                                                                                      const amount = parseFloat(document.getElementById('amount').value);
+                                                                                                        const days = parseFloat(document.getElementById('days').value);
+
+                                                                                                          if(!amount || !days) return;
+
+                                                                                                            const interest = 0.10; // 10%
+                                                                                                              const total = amount + (amount * interest);
+
+                                                                                                                document.getElementById('result').innerText =
+                                                                                                                    `Repay KES ${total.toFixed(2)} after ${days} days`;
+                                                                                                                    }
+
+                                                                                                                    function applyLoan(){
+                                                                                                                      if(!currentUser){ alert('Login first'); return; }
+
+                                                                                                                        const phone = document.getElementById('phone').value;
+                                                                                                                          const amount = parseFloat(document.getElementById('amount').value);
+
+                                                                                                                            if(!phone || !amount) return;
+
+                                                                                                                              let users = JSON.parse(localStorage.getItem('users'));
+
+                                                                                                                                const loan = {
+                                                                                                                                    amount: amount,
+                                                                                                                                        date: new Date().toLocaleDateString(),
+                                                                                                                                            status: 'Sent to M-Pesa'
+                                                                                                                                              };
+
+                                                                                                                                                users[currentUser].loans.push(loan);
+                                                                                                                                                  localStorage.setItem('users', JSON.stringify(users));
+
+                                                                                                                                                    document.getElementById('applyMsg').innerText =
+                                                                                                                                                        'Loan request successful! Money sent to ' + phone;
+
+                                                                                                                                                          loadHistory();
+                                                                                                                                                          }
+
+                                                                                                                                                          function loadHistory(){
+                                                                                                                                                            const historyEl = document.getElementById('history');
+                                                                                                                                                              historyEl.innerHTML='';
+
+                                                                                                                                                                let users = JSON.parse(localStorage.getItem('users'));
+                                                                                                                                                                  if(!users[currentUser]) return;
+
+                                                                                                                                                                    users[currentUser].loans.forEach(l => {
+                                                                                                                                                                        const li = document.createElement('li');
+                                                                                                                                                                            li.innerText = `KES ${l.amount} - ${l.date} - ${l.status}`;
+                                                                                                                                                                                historyEl.appendChild(li);
+                                                                                                                                                                                  });
+                                                                                                                                                                                  }
+                                                                                                                                                                                  </script></body>
+                                                                                                                                                                                  </html>
